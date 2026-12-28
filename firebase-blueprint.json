@@ -1,0 +1,346 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Administrator allowlist record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Profile": {
+      "title": "Profile",
+      "description": "Private user account profile containing PII (email, phone, city).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "city": { "type": "string", "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "role": { "type": "string", "enum": ["buyer", "seller", "admin"] },
+        "isBanned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "phone", "city", "photoURL", "role", "isBanned", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Manageable marketplace category.",
+      "type": "object",
+      "properties": {
+        "nameAr": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "nameEn": { "type": "string", "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "icon": { "type": "string", "maxLength": 40 },
+        "sortOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameAr", "nameEn", "slug", "icon", "sortOrder", "isActive", "createdAt"]
+    },
+    "Store": {
+      "title": "Store",
+      "description": "Public vendor storefront on Sidi Zouine Market.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "coverUrl": { "type": "string", "maxLength": 1000 },
+        "logoUrl": { "type": "string", "maxLength": 1000 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "contactPhone": { "type": "string", "maxLength": 30 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "area": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "isVerified": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "description", "coverUrl", "logoUrl", "ownerName", "contactPhone", "whatsappNumber", "area", "isVerified", "isActive", "ratingAvg", "ratingCount", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "New or used product listing published in MAD.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeName": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "priceMad": { "type": "number" },
+        "compareAtPriceMad": { "type": "number" },
+        "images": { "type": "array" },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "condition": { "type": "string", "enum": ["new", "used"] },
+        "quantity": { "type": "integer" },
+        "area": { "type": "string", "maxLength": 100 },
+        "contactPhone": { "type": "string", "maxLength": 30 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["pending", "published", "hidden", "paused", "rejected"] },
+        "isFeatured": { "type": "boolean" },
+        "viewsCount": { "type": "integer" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "storeId", "storeName", "title", "description", "priceMad", "compareAtPriceMad", "images", "categoryId", "condition", "quantity", "area", "contactPhone", "whatsappNumber", "status", "isFeatured", "viewsCount", "ratingAvg", "ratingCount", "createdAt", "updatedAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Local service offering in Sidi Zouine.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "priceType": { "type": "string", "enum": ["fixed", "negotiable"] },
+        "priceMad": { "type": "number" },
+        "images": { "type": "array" },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "providerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "contactPhone": { "type": "string", "maxLength": 30 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "area": { "type": "string", "maxLength": 100 },
+        "workingHours": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "published", "hidden", "paused", "rejected"] },
+        "isFeatured": { "type": "boolean" },
+        "viewsCount": { "type": "integer" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "storeId", "title", "description", "priceType", "priceMad", "images", "categoryId", "providerName", "contactPhone", "whatsappNumber", "area", "workingHours", "status", "isFeatured", "viewsCount", "ratingAvg", "ratingCount", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Purchase order placed by a buyer to a seller.",
+      "type": "object",
+      "properties": {
+        "buyerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productTitle": { "type": "string", "maxLength": 140 },
+        "productImage": { "type": "string", "maxLength": 1000 },
+        "unitPriceMad": { "type": "number" },
+        "quantity": { "type": "integer" },
+        "totalMad": { "type": "number" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "customerPhone": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "customerArea": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "deliveryMethod": { "type": "string", "enum": ["cod", "pickup", "whatsapp"] },
+        "notes": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["new", "processing", "accepted", "ready", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["buyerId", "sellerId", "storeId", "productId", "productTitle", "productImage", "unitPriceMad", "quantity", "totalMad", "customerName", "customerPhone", "customerArea", "deliveryMethod", "notes", "status", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Line item subcollection document under an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "quantity": { "type": "integer" },
+        "unitPriceMad": { "type": "number" },
+        "subtotalMad": { "type": "number" }
+      },
+      "required": ["orderId", "productId", "title", "quantity", "unitPriceMad", "subtotalMad"]
+    },
+    "Favorite": {
+      "title": "Favorite",
+      "description": "Saved product, service, or store bookmark.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["product", "service", "store"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "priceMad": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetType", "targetId", "title", "imageUrl", "priceMad", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer review and rating (deterministic ID prevents duplicates).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "targetType": { "type": "string", "enum": ["product", "service", "store"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "targetType", "targetId", "rating", "comment", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification for orders, reviews, and platform alerts.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["new_order", "order_status", "new_review", "admin_alert"] },
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 500 },
+        "linkType": { "type": "string", "maxLength": 40 },
+        "linkId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "senderId", "type", "title", "message", "linkType", "linkId", "isRead", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Moderation report filed by a user.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["product", "service", "store", "review"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetTitle": { "type": "string", "maxLength": 140 },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "targetTitle", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "FeaturedAd": {
+      "title": "FeaturedAd",
+      "description": "Admin-managed promotional spotlight on the homepage.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 240 },
+        "targetType": { "type": "string", "enum": ["product", "service", "store"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subtitle", "targetType", "targetId", "imageUrl", "isActive", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration managed by admin.",
+      "type": "object",
+      "properties": {
+        "siteNameAr": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "siteNameEn": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 500 },
+        "supportPhone": { "type": "string", "maxLength": 30 },
+        "supportWhatsapp": { "type": "string", "maxLength": 30 },
+        "requireListingApproval": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteNameAr", "siteNameEn", "description", "supportPhone", "supportWhatsapp", "requireListingApproval", "updatedAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Direct buyer inquiry message to a seller about a listing.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "maxLength": 100 },
+        "senderPhone": { "type": "string", "maxLength": 30 },
+        "sellerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["product", "service", "store"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetTitle": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "reply": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "replied"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "senderPhone", "sellerId", "targetType", "targetId", "targetTitle", "message", "reply", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Admin role allowlist."
+    },
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Private user account profiles."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Manageable marketplace categories."
+    },
+    "/stores/{storeId}": {
+      "schema": { "$ref": "#/entities/Store" },
+      "description": "Vendor storefronts."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Marketplace products (new and used)."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Local services directory."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer purchase orders."
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Order line items subcollection."
+    },
+    "/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/Favorite" },
+      "description": "User saved bookmarks."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Customer ratings and reviews."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app notifications."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Moderation reports."
+    },
+    "/featured_ads/{adId}": {
+      "schema": { "$ref": "#/entities/FeaturedAd" },
+      "description": "Featured homepage ads."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Platform global settings."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Buyer-to-seller listing inquiries."
+    }
+  }
+}

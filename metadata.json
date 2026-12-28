@@ -1,0 +1,6 @@
+{
+  "name": "سوق سيدي الزوين | Sidi Zouine Market",
+  "description": "المنصة الإلكترونية المحلية لمدينة سيدي الزوين لبيع وشراء المنتجات الجديدة والمستعملة، تقديم الخدمات المحلية، وإنشاء المتاجر الإلكترونية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
