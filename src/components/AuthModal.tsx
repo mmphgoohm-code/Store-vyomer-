@@ -17,20 +17,24 @@ export const AuthModal: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [googleError, setGoogleError] = useState('');
   const [success, setSuccess] = useState('');
 
   if (!authModalOpen) return null;
 
   const handleGoogle = async () => {
     setError('');
+    setGoogleError('');
     setSuccess('');
     setLoading(true);
     try {
-      await signInWithGoogle();
-      await refreshUserData();
-      closeAuthModal();
+      const result = await signInWithGoogle();
+      if (result) {
+        await refreshUserData();
+        closeAuthModal();
+      }
     } catch (err) {
-      setError(translateFirebaseError(err));
+      setGoogleError(translateFirebaseError(err));
     } finally {
       setLoading(false);
     }
@@ -100,6 +104,12 @@ export const AuthModal: React.FC = () => {
           )}
           المتابعة بحساب Google
         </button>
+
+        {googleError && (
+          <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-[#9B2C2C] leading-relaxed break-words">
+            {googleError}
+          </div>
+        )}
 
         <div className="relative flex items-center justify-center mb-5">
           <div className="w-full border-t border-[#63451F]/12" />

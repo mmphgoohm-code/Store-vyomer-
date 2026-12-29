@@ -53,14 +53,19 @@ service cloud.firestore {
       return val is string && val.size() <= maxLen && (
         val == '' ||
         val.matches('^https://.*') ||
-        val.matches('^/src/assets/.*')
+        val.matches('^/src/assets/.*') ||
+        val.matches('^data:image/(webp|jpeg|png);base64,.*')
       );
     }
 
     function isValidImagesList(list) {
-      return list is list && list.size() <= 6 && (
-        list.size() == 0 || (list[0] is string && list[0].size() <= 1000)
-      );
+      return list is list && list.size() <= 6 &&
+        (list.size() < 1 || isValidOptionalUrl(list[0], 140000)) &&
+        (list.size() < 2 || isValidOptionalUrl(list[1], 140000)) &&
+        (list.size() < 3 || isValidOptionalUrl(list[2], 140000)) &&
+        (list.size() < 4 || isValidOptionalUrl(list[3], 140000)) &&
+        (list.size() < 5 || isValidOptionalUrl(list[4], 140000)) &&
+        (list.size() < 6 || isValidOptionalUrl(list[5], 140000));
     }
 
     // Validation Blueprints
@@ -80,7 +85,7 @@ service cloud.firestore {
         isValidString(data.fullName, 1, 120) &&
         isValidString(data.phone, 0, 30) &&
         isValidString(data.city, 0, 100) &&
-        isValidOptionalUrl(data.photoURL, 1000) &&
+        isValidOptionalUrl(data.photoURL, 140000) &&
         data.role in ['buyer', 'seller', 'admin'] &&
         data.isBanned is bool &&
         data.createdAt is timestamp &&
@@ -106,8 +111,8 @@ service cloud.firestore {
         isValidId(data.ownerId) &&
         isValidString(data.name, 2, 100) &&
         isValidString(data.description, 0, 1500) &&
-        isValidOptionalUrl(data.coverUrl, 1000) &&
-        isValidOptionalUrl(data.logoUrl, 1000) &&
+        isValidOptionalUrl(data.coverUrl, 140000) &&
+        isValidOptionalUrl(data.logoUrl, 140000) &&
         isValidString(data.ownerName, 1, 100) &&
         isValidString(data.contactPhone, 0, 30) &&
         isValidString(data.whatsappNumber, 0, 30) &&
@@ -179,7 +184,7 @@ service cloud.firestore {
         isValidString(data.storeId, 0, 128) &&
         isValidId(data.productId) &&
         isValidString(data.productTitle, 1, 140) &&
-        isValidOptionalUrl(data.productImage, 1000) &&
+        isValidOptionalUrl(data.productImage, 140000) &&
         data.unitPriceMad is number && data.unitPriceMad >= 0 &&
         data.quantity is int && data.quantity >= 1 && data.quantity <= 1000 &&
         data.totalMad is number && data.totalMad >= 0 &&
@@ -211,7 +216,7 @@ service cloud.firestore {
         data.targetType in ['product', 'service', 'store'] &&
         isValidId(data.targetId) &&
         isValidString(data.title, 1, 140) &&
-        isValidOptionalUrl(data.imageUrl, 1000) &&
+        isValidOptionalUrl(data.imageUrl, 140000) &&
         data.priceMad is number && data.priceMad >= 0 &&
         data.createdAt is timestamp;
     }
@@ -264,7 +269,7 @@ service cloud.firestore {
         isValidString(data.subtitle, 0, 240) &&
         data.targetType in ['product', 'service', 'store'] &&
         isValidString(data.targetId, 0, 128) &&
-        isValidOptionalUrl(data.imageUrl, 1000) &&
+        isValidOptionalUrl(data.imageUrl, 140000) &&
         data.isActive is bool &&
         data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
         data.createdAt is timestamp &&

@@ -14,6 +14,7 @@ import {
   increment,
 } from 'firebase/firestore';
 import { db, auth, handleFirestoreError, OperationType } from './firebase';
+import { sanitizeImageSrc } from './validation';
 import type {
   AppNotification,
   Category,
@@ -120,7 +121,7 @@ export async function getOrCreateProfile(
       fullName: (displayName || email.split('@')[0] || 'مستخدم جديد').slice(0, 120),
       phone: '',
       city: 'مركز سيدي الزوين',
-      photoURL: photoURL && photoURL.startsWith('https://') ? photoURL.slice(0, 1000) : '',
+      photoURL: sanitizeImageSrc(photoURL),
       role: 'buyer' as UserRole,
       isBanned: false,
       createdAt: serverTimestamp(),
@@ -147,7 +148,7 @@ export async function updateMyProfile(
     if (updates.fullName !== undefined) payload.fullName = updates.fullName.trim().slice(0, 120);
     if (updates.phone !== undefined) payload.phone = updates.phone.trim().slice(0, 30);
     if (updates.city !== undefined) payload.city = updates.city.trim().slice(0, 100);
-    if (updates.photoURL !== undefined) payload.photoURL = updates.photoURL.trim().slice(0, 1000);
+    if (updates.photoURL !== undefined) payload.photoURL = sanitizeImageSrc(updates.photoURL.trim());
     if (safeRole) payload.role = safeRole;
     await updateDoc(doc(db, 'profiles', uid), payload);
   } catch (error) {
@@ -697,7 +698,7 @@ export async function createOrder(params: {
       storeId: params.product.storeId || '',
       productId: params.product.id,
       productTitle: params.product.title.slice(0, 140),
-      productImage: params.product.images[0] || '',
+      productImage: sanitizeImageSrc(params.product.images[0]),
       unitPriceMad,
       quantity: params.quantity,
       totalMad,
@@ -841,7 +842,7 @@ export async function toggleFavorite(params: {
       targetType: params.targetType,
       targetId: params.targetId,
       title: params.title.slice(0, 140),
-      imageUrl: params.imageUrl.slice(0, 1000),
+      imageUrl: sanitizeImageSrc(params.imageUrl),
       priceMad: Math.max(0, Math.round(params.priceMad)),
       createdAt: serverTimestamp(),
     });

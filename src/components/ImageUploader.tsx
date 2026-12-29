@@ -48,7 +48,12 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   };
 
   const handleAddUrl = () => {
-    const safe = sanitizeImageSrc(urlInput.trim());
+    const trimmed = urlInput.trim();
+    if (!trimmed.startsWith('https://') || trimmed.length > 2000) {
+      setError('يرجى إدخال رابط صورة صحيح يبدأ بـ https://');
+      return;
+    }
+    const safe = sanitizeImageSrc(trimmed);
     if (!safe) {
       setError('يرجى إدخال رابط صورة صحيح يبدأ بـ https://');
       return;
@@ -62,17 +67,20 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <label className="block text-sm font-semibold text-[#242424]">
-          {label} <span className="text-xs font-normal text-[#63451F]">({images.length}/{maxImages})</span>
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <label className="text-sm font-semibold text-[#242424] min-w-0">
+          {label}{' '}
+          <span className="text-xs font-normal text-[#63451F]">
+            ({images.length}/{maxImages})
+          </span>
         </label>
         <button
           type="button"
           onClick={() => setShowUrlField((v) => !v)}
-          className="text-xs text-[#63451F] hover:text-[#242424] inline-flex items-center gap-1 cursor-pointer"
+          className="text-xs font-medium text-[#63451F] hover:text-[#242424] inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <LinkIcon className="w-3.5 h-3.5" />
-          إضافة رابط صورة
+          <LinkIcon className="w-3.5 h-3.5 shrink-0" />
+          <span>إضافة رابط صورة</span>
         </button>
       </div>
 
@@ -89,7 +97,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           <button
             type="button"
             onClick={handleAddUrl}
-            className="px-4 py-2 rounded-xl bg-[#242424] text-white text-sm font-medium cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#242424] text-white text-sm font-medium shrink-0 cursor-pointer"
           >
             إضافة
           </button>
@@ -98,7 +106,10 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
       <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
         {images.map((url, idx) => (
-          <div key={`${url}-${idx}`} className="relative aspect-square rounded-xl overflow-hidden bg-[#FCF3DC] border border-[#63451F]/10">
+          <div
+            key={`${idx}-${url.length}-${url.slice(0, 36)}`}
+            className="relative aspect-square rounded-xl overflow-hidden bg-[#FCF3DC] border border-[#63451F]/10"
+          >
             <SmartImage src={url} alt={`صورة ${idx + 1}`} className="w-full h-full object-cover" />
             <button
               type="button"
@@ -124,7 +135,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
               <UploadCloud className="w-6 h-6" />
             )}
             <span className="text-[11px] font-medium px-2 text-center">
-              {uploading ? 'جاري الرفع...' : 'رفع صورة'}
+              {uploading ? 'جاري الضغط والرفع...' : 'رفع صورة'}
             </span>
           </button>
         )}
@@ -140,7 +151,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
       />
 
       <p className="text-xs text-[#63451F]/75">
-        الصيغ المدعومة: JPG، PNG، WEBP · الحد الأقصى 5 ميغابايت لكل صورة.
+        يتم ضغط الصور تلقائياً بصيغة WebP لتعمل بسرعة ومجاناً (JPG، PNG، WEBP · حتى 5 ميغابايت للصورة).
       </p>
 
       {error && (

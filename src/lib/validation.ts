@@ -1,11 +1,24 @@
 import { z } from 'zod';
 
+export const MAX_IMAGE_URL_LENGTH = 140_000;
+const SAFE_DATA_IMAGE_REGEX = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
+
+export function isValidImageUrl(val: string): boolean {
+  if (!val) return false;
+  if (val.length > MAX_IMAGE_URL_LENGTH) return false;
+  return (
+    val.startsWith('https://') ||
+    val.startsWith('/src/assets/') ||
+    SAFE_DATA_IMAGE_REGEX.test(val)
+  );
+}
+
 export const safeUrlSchema = z
   .string()
-  .max(1000)
+  .max(MAX_IMAGE_URL_LENGTH)
   .refine(
-    (val) => val === '' || val.startsWith('https://') || val.startsWith('/src/assets/'),
-    'يجب أن يبدأ رابط الصورة بـ https://',
+    (val) => val === '' || isValidImageUrl(val),
+    'رابط الصورة غير صالح. يسمح فقط بروابط https:// أو الصور المضغوطة الآمنة.',
   );
 
 export const storeSchema = z.object({
@@ -95,22 +108,41 @@ export function normalizeTelLink(phone: string): string | null {
 
 export function sanitizeImageSrc(url: string | undefined | null): string {
   if (!url) return '';
-  if (url.startsWith('https://') || url.startsWith('/src/assets/')) {
+  if (isValidImageUrl(url)) {
     return url;
   }
   return '';
 }
 
 export function translateFirebaseError(err: unknown): string {
-  const raw = err instanceof Error ? err.message : String(err);
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code ?? '')
+      : '';
+  const message = err instanceof Error ? err.message : String(err);
+  const raw = `${code} ${message}`;
+  const host = typeof window !== 'undefined' ? window.location.hostname : '';
+
   if (raw.includes('Quota exceeded')) {
     return 'تم تجاوز حصة القراءة أو الكتابة اليومية المجانية. يرجى المحاولة لاحقاً.';
+  }
+  if (raw.includes('auth/unauthorized-domain')) {
+    return `النطاق الحالي (${host || 'vercel.app'}) غير مصرح به لتسجيل الدخول في Firebase. أضفه في Firebase Console ← Authentication ← Settings ← Authorized domains.`;
   }
   if (raw.includes('auth/popup-closed-by-user')) {
     return 'تم إغلاق نافذة تسجيل الدخول قبل إتمام العملية.';
   }
+  if (raw.includes('auth/cancelled-popup-request')) {
+    return 'تم إلغاء طلب تسجيل الدخول السابق، يرجى المحاولة مرة أخرى.';
+  }
+  if (raw.includes('auth/popup-blocked')) {
+    return 'قام المتصفح بحظر نافذة تسجيل الدخول. يرجى السماح بالنوافذ المنبثقة لهذا الموقع والمحاولة مجدداً.';
+  }
+  if (raw.includes('auth/web-storage-unsupported')) {
+    return 'المتصفح يمنع التخزين أو ملفات الارتباط اللازمة لتسجيل الدخول. يرجى تفعيلها أو فتح الموقع في Chrome/Safari العادي.';
+  }
   if (raw.includes('auth/operation-not-allowed')) {
-    return 'طريقة تسجيل الدخول بالبريد الإلكتروني غير مفعّلة حالياً في إعدادات Firebase. يمكنك الدخول مباشرة باستخدام حساب Google أو تفعيل Email/Password من لوحة Firebase.';
+    return 'طريقة تسجيل الدخول هذه غير مفعّلة حالياً في إعدادات Firebase. يرجى تفعيلها من Firebase Console ← Authentication ← Sign-in method.';
   }
   if (raw.includes('auth/invalid-credential') || raw.includes('auth/wrong-password') || raw.includes('auth/user-not-found')) {
     return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
@@ -124,8 +156,14 @@ export function translateFirebaseError(err: unknown): string {
   if (raw.includes('auth/invalid-email')) {
     return 'صيغة البريد الإلكتروني غير صحيحة.';
   }
+  if (raw.includes('auth/too-many-requests')) {
+    return 'تم إجراء محاولات كثيرة متتالية. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.';
+  }
   if (raw.includes('auth/network-request-failed')) {
     return 'تعذر الاتصال بالإنترنت، يرجى التحقق من الشبكة والمحاولة مجدداً.';
+  }
+  if (raw.includes('auth/configuration-not-found') || raw.includes('auth/api-key-not-valid')) {
+    return 'إعدادات Firebase غير مكتملة على هذا النطاق. يرجى التحقق من مفاتيح المشروع في Firebase Console.';
   }
   if (raw.includes('storage/unauthorized') || raw.includes('storage/')) {
     return 'تعذر رفع الصورة إلى التخزين السحابي. يرجى التأكد من تفعيل Firebase Storage وصلاحياته أو استخدام رابط صورة HTTPS.';
@@ -133,5 +171,7 @@ export function translateFirebaseError(err: unknown): string {
   if (raw.includes('Missing or insufficient permissions')) {
     return 'ليست لديك الصلاحية الكافية لتنفيذ هذا الإجراء.';
   }
-  return 'حدث خطأ غير متوقع، يرجى المحاولة مرة أخرى.';
+  return code
+    ? `تعذر إتمام العملية (${code}). يرجى المحاولة مرة أخرى.`
+    : 'حدث خطأ غير متوقع، يرجى المحاولة مرة أخرى.';
 }

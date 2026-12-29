@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { auth, logOutUser } from '../lib/firebase';
+import { auth, logOutUser, consumeGoogleRedirectResult } from '../lib/firebase';
 import {
   checkIsAdmin,
   getOrCreateProfile,
@@ -63,6 +63,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   useEffect(() => {
+    void consumeGoogleRedirectResult().catch((err) => {
+      console.error('Google redirect sign-in error:', err);
+    });
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       if (nextUser) {
